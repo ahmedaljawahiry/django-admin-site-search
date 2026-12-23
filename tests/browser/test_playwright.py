@@ -166,3 +166,19 @@ def test_search_uri_encoded(page_admin):
         page_admin.get_by_text("Showing 1 app, 1 model, and 1 object")
     ).to_be_visible()
     expect(page_admin.get_by_role("link", name="###,&&&", exact=True)).to_be_visible()
+
+
+def test_spinner(page_admin):
+    """Verify the spinner is displayed while searching, and hidden afterwards"""
+    spinner = page_admin.locator("#search-modal .spinner")
+
+    open_modal(page_admin)
+    expect(spinner).not_to_be_visible()
+
+    search_box(page_admin).type("playwright")
+    expect(spinner).to_be_visible()
+
+    expect(
+        page_admin.get_by_text("Showing 2 apps, 2 models, and 3 objects")
+    ).to_be_visible()
+    expect(spinner).not_to_be_visible()

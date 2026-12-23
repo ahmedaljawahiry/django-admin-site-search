@@ -18,7 +18,7 @@
                     <template x-if="helpText">
                         <p class="search-modal-help-text" x-text="helpText">Enter 2 or more characters...</p>
                     </template>
-                    <template x-if="helpText === 'Searching...'">
+                    <template x-if="isSearching">
                         {% include "admin_site_search/spinner.html" %}
                     </template>
                     {% include "admin_site_search/modal_before_results.html" %}

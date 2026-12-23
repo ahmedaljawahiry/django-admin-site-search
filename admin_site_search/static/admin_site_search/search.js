@@ -62,6 +62,10 @@ document.addEventListener('alpine:init', () => {
              */
             helpText: `Enter ${minChars} or more characters...`,
             /**
+             * Whether a search is pending or in progress, i.e. whether to display the spinner.
+             */
+            isSearching: false,
+            /**
              * Text displaying number of results.
              */
             countText: '',
@@ -84,7 +88,8 @@ document.addEventListener('alpine:init', () => {
                 if (this.value.length < minChars) {
                     this.results = resultsEmpty;
                 } else {
-                    this.helpText = 'Searching...'
+                    this.helpText = 'Searching...';
+                    this.isSearching = true;
                     try {
                         const data = await this.fetchResults();
                         this.results = data.results;
@@ -107,6 +112,8 @@ document.addEventListener('alpine:init', () => {
                     } catch (e) {
                         this.helpText = 'An unexpected error occurred';
                         console.error("admin-site-search", e);
+                    } finally {
+                        this.isSearching = false;
                     }
                 }
             },
@@ -118,8 +125,10 @@ document.addEventListener('alpine:init', () => {
                 if (this.value.length > 0) {
                     if (this.value.length < minChars) {
                         this.helpText = `Enter ${minChars} or more characters...`;
+                        this.isSearching = false;
                     } else {
                         this.helpText = "Searching...";
+                        this.isSearching = true;
                     }
                 }
             },
