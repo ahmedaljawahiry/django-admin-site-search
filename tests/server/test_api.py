@@ -20,7 +20,7 @@ def test_empty(client_admin):
     data = response.json()
 
     assert response.status_code == 200
-    assert len(data.keys()) == 3
+    assert len(data.keys()) == 4
     assert data["results"] == {"apps": []}
     assert data["counts"] == {"apps": 0, "models": 0, "objects": 0}
     assert not data["errors"]
@@ -32,7 +32,7 @@ def test_apps(client_super_admin):
     data = response.json()
 
     assert response.status_code == 200
-    assert len(data.keys()) == 3
+    assert len(data.keys()) == 4
     assert data["results"] == {
         "apps": [
             {
@@ -210,7 +210,24 @@ def test_counts(client_super_admin):
 
     assert response.status_code == 200
     assert data["counts"] == {"apps": 3, "models": 3, "objects": 4}
+    assert data["counts_text"] == "Showing 3 apps, 3 models, and 4 objects"
     assert not data["errors"]
+
+
+@pytest.mark.parametrize(
+    "query,expected",
+    [
+        ("", "Showing 0 apps, 0 models, and 0 objects"),
+        ("internal", "Showing 1 app, 1 model, and 1 object"),
+    ],
+)
+def test_counts_text(client_super_admin, query, expected):
+    """Verify that the counts text is always returned, and correctly pluralised"""
+    GroupFactory(name="Internal testers")
+
+    response = request_search(client_super_admin, query=query)
+
+    assert response.json()["counts_text"] == expected
 
 
 @pytest.mark.parametrize("method", ["model_char_fields", "admin_search_fields"])
@@ -252,7 +269,7 @@ def test_errors_on(client_super_admin):
         data = response.json()
 
     assert response.status_code == 200
-    assert len(data.keys()) == 3
+    assert len(data.keys()) == 4
     assert data["results"] == {
         "apps": [
             {

@@ -3,6 +3,7 @@ by the "testdata" management command."""
 
 import re
 
+import pytest
 from playwright.sync_api import expect
 
 from tests.browser.conftest import (
@@ -214,3 +215,23 @@ def test_error(page_admin):
 
     expect(page_admin.get_by_text("An unexpected error occurred")).to_be_visible()
     expect(page_admin.locator("#search-modal .spinner")).not_to_be_visible()
+
+
+@pytest.mark.parametrize(
+    "extra,expected",
+    [
+        ({"counts_text": "1 App, 2 Modelle"}, "1 App, 2 Modelle"),
+        # e.g. if the search view has been overridden
+        ({}, "Showing 1 app, 2 models, and 0 objects"),
+    ],
+)
+def test_counts_text(page_admin, extra, expected):
+    """Verify the server's counts text is displayed, with a fallback if it's missing"""
+    counts = {"apps": 1, "models": 2, "objects": 0}
+    data = {"results": {"apps": []}, "counts": counts, "errors": [], **extra}
+    page_admin.route("**/admin/search/*", lambda route: route.fulfill(json=data))
+
+    open_modal(page_admin)
+    search_box(page_admin).type("playwright")
+
+    expect(page_admin.get_by_text(expected)).to_be_visible()

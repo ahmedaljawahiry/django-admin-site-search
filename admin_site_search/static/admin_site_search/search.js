@@ -21,7 +21,7 @@ document.addEventListener('alpine:init', () => {
     });
 
     /**
-     * Appends an 's' if the count is not one.
+     * Appends an 's' if the count is not one. Only used if the response has no counts_text.
      */
     function pluralise(word, count) {
         return `${count} ${word}${count !== 1 ? 's' : ''}`
@@ -120,7 +120,8 @@ document.addEventListener('alpine:init', () => {
                         }
 
                         if (countApps > 0 || countModels > 0 || countObjects > 0) {
-                            this.helpText = `Showing ${pluralise('app', countApps)}, 
+                            // counts_text is missing if the search view has been overridden
+                            this.helpText = data.counts_text ?? `Showing ${pluralise('app', countApps)}, 
                             ${pluralise('model', countModels)}, 
                             and ${pluralise('object', countObjects)}`;
                         } else {
