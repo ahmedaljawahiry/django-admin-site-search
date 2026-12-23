@@ -20,5 +20,19 @@ When adding or changing texts:
 2. List the texts in the release notes. Translations are matched on the exact English text, so changed texts are 
 displayed in English until users update their translations.
 
+### Spanish example
+
+`dev/locale` contains Spanish translations, set up as a user of the package would. To view them, start the 
+server, then either set your browser's preferred language to Spanish, or run this in the browser's console and refresh:
+
+```js
+document.cookie = "django_language=es; path=/"   // use "en" to switch back
+```
+
+After editing the `.po` file, run `python manage.py compilemessages -l es` from this directory, restart the server, and 
+commit both the `.po` and `.mo` files.
+
+### Test translations
+
 The French translations in `tests/server/locale` are only used by tests. After editing them, run `msgfmt` to update the 
 `.mo` file, and commit both.
