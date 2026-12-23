@@ -8,6 +8,55 @@ The theme is "football"; hence the "player", "stadiums", "teams" apps.
 [Factories](https://factoryboy.readthedocs.io/en/stable/orms.html) are configured for each model, 
 for testing, and to populate your local database.
 
+All commands below are run from the root of the repository, unless stated otherwise.
+
+## Setup
+
+Install [tox](https://tox.wiki), then create and activate a virtual environment for a Python/Django version listed in 
+[tox.ini](../tox.ini). For example, for Python 3.14 and Django 6.1:
+
+```sh
+tox --devenv venv-py314-dj61 -e py314-dj61
+source venv-py314-dj61/bin/activate
+```
+
+This installs the package in editable mode, along with the test dependencies.
+
+## Running the server
+
+Create the database and test data (only needed once), then start the server:
+
+```sh
+python dev/manage.py migrate
+python dev/manage.py testdata
+python dev/manage.py runserver
+```
+
+The admin is at http://localhost:8000/admin/. Log in with the username `playwright` and password 
+`playwright-e2e-testing`.
+
+## Running tests
+
+### Server
+
+```sh
+python -m pytest tests/server   # in the active virtual environment
+tox -e py314-dj61               # a specific Python/Django version
+tox -f py314                    # all Django versions, for a Python version
+```
+
+### Browser
+
+These use [Playwright](https://playwright.dev/python/), and need the server to be running, with test data, in another 
+terminal:
+
+```sh
+python -m playwright install chromium   # only needed once
+python -m pytest tests/browser
+```
+
+To use another browser, install it and add e.g. `--browser firefox`.
+
 ## Translations
 
 The package only provides English texts; users 
