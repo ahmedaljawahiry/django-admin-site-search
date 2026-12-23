@@ -6,7 +6,7 @@ from django.contrib.admin import ModelAdmin
 from django.db.models import CharField, Field, Model, Q, QuerySet
 from django.http import HttpRequest, JsonResponse
 from django.urls import path
-from django.utils.translation import gettext, ngettext
+from django.utils.translation import gettext, gettext_lazy, ngettext
 from typing import Literal
 
 SiteSearchMethodType = Literal["model_char_fields", "admin_search_fields"]
@@ -19,8 +19,8 @@ class AdminSiteSearchView:
     site_search_method: Literal["model_char_fields", "admin_search_fields"] = (
         "model_char_fields"
     )
-    site_search_app_suffix: str | None = "- app"
-    site_search_model_suffix: str | None = "- model"
+    site_search_app_suffix: str | None = gettext_lazy("- app")
+    site_search_model_suffix: str | None = gettext_lazy("- model")
 
     def get_urls(self):
         """Extends super()'s urls, to include search/"""
