@@ -1,9 +1,10 @@
+{% load i18n %}
 {% if not is_popup and request.user.is_authenticated %}
     <template x-data x-if="$store.search.isOpen">
         <div role="dialog"
              aria-modal="true"
              id="search-modal"
-             aria-label="search site modal"
+             aria-label="{% translate 'search site modal'|force_escape %}"
              class="search-modal-container"
              x-trap="$store.search.isOpen"
              @click="$store.search.close()"

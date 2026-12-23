@@ -1,3 +1,4 @@
+{% load i18n %}
 <div class="search-input">
     <label id="site-search-label" for="search-site-input">{% include "admin_site_search/icon.html" %}</label>
     <input x-model="value"
@@ -9,8 +10,8 @@
            @keydown.arrow-up.prevent=""
            id="search-site-input"
            name="search site input"
-           aria-label="search site input"
+           aria-label="{% translate 'search site input'|force_escape %}"
            type="text"
-           placeholder="Search..."
+           placeholder="{% translate 'Search...'|force_escape %}"
            autoComplete="off"/>
 </div>
