@@ -45,12 +45,29 @@ document.addEventListener('alpine:init', () => {
     }
 
     /**
+     * Retrieves the (translated) texts from the script element's data-text-* attributes, falling
+     * back to English if they're missing (e.g. if head.html has been overridden).
+     */
+    function getTexts() {
+        const data = document.getElementById('admin-site-search-script')?.dataset ?? {};
+
+        return {
+            minChars: data.textMinChars || 'Enter {count} or more characters...',
+            searching: data.textSearching || 'Searching...',
+            noResults: data.textNoResults || 'No results for "{query}"',
+            error: data.textError || 'An unexpected error occurred',
+        };
+    }
+
+    /**
      * State/functions for performing searches.
      */
     Alpine.data('siteSearch', () => {
         const adminSearchPath = getSearchPath();
         const minChars = 2;
         const resultsEmpty = { apps: [] };
+        const texts = getTexts();
+        const minCharsText = texts.minChars.replace('{count}', minChars);
 
         return {
             /**
@@ -60,7 +77,7 @@ document.addEventListener('alpine:init', () => {
             /**
              * Help text, updated before/during search.
              */
-            helpText: `Enter ${minChars} or more characters...`,
+            helpText: minCharsText,
             /**
              * Whether a search is pending or in progress, i.e. whether to display the spinner.
              */
@@ -88,7 +105,7 @@ document.addEventListener('alpine:init', () => {
                 if (this.value.length < minChars) {
                     this.results = resultsEmpty;
                 } else {
-                    this.helpText = 'Searching...';
+                    this.helpText = texts.searching;
                     this.isSearching = true;
                     try {
                         const data = await this.fetchResults();
@@ -107,10 +124,11 @@ document.addEventListener('alpine:init', () => {
                             ${pluralise('model', countModels)}, 
                             and ${pluralise('object', countObjects)}`;
                         } else {
-                            this.helpText = `No results for "${this.value}"`;
+                            // replacer function, so that "$" in the query isn't treated as a pattern
+                            this.helpText = texts.noResults.replace('{query}', () => this.value);
                         }
                     } catch (e) {
-                        this.helpText = 'An unexpected error occurred';
+                        this.helpText = texts.error;
                         console.error("admin-site-search", e);
                     } finally {
                         this.isSearching = false;
@@ -124,10 +142,10 @@ document.addEventListener('alpine:init', () => {
                 this.results = resultsEmpty;
                 if (this.value.length > 0) {
                     if (this.value.length < minChars) {
-                        this.helpText = `Enter ${minChars} or more characters...`;
+                        this.helpText = minCharsText;
                         this.isSearching = false;
                     } else {
-                        this.helpText = "Searching...";
+                        this.helpText = texts.searching;
                         this.isSearching = true;
                     }
                 }

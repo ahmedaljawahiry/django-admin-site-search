@@ -182,3 +182,35 @@ def test_spinner(page_admin):
         page_admin.get_by_text("Showing 2 apps, 2 models, and 3 objects")
     ).to_be_visible()
     expect(spinner).not_to_be_visible()
+
+
+def test_translated_texts(page_admin):
+    """Verify that the help text, and spinner, use the texts rendered by head.html"""
+    page_admin.locator("#admin-site-search-script").evaluate(
+        """(element) => {
+            element.dataset.textMinChars = "Min {count}";
+            element.dataset.textSearching = "Suche";
+            element.dataset.textNoResults = "Nichts: {query}";
+        }"""
+    )
+    help_text = page_admin.locator(".search-modal-help-text")
+
+    open_modal(page_admin)
+    expect(help_text).to_have_text("Min 2")
+
+    # "$&" is a special replacement pattern in JS, so should be displayed as-is
+    search_box(page_admin).type("zero $& matches")
+    expect(help_text).to_have_text("Suche")
+    expect(page_admin.locator("#search-modal .spinner")).to_be_visible()
+    expect(help_text).to_have_text("Nichts: zero $& matches")
+
+
+def test_error(page_admin):
+    """Verify that an error is displayed, and the spinner hidden, if the search fails"""
+    page_admin.route("**/admin/search/*", lambda route: route.abort())
+
+    open_modal(page_admin)
+    search_box(page_admin).type("playwright")
+
+    expect(page_admin.get_by_text("An unexpected error occurred")).to_be_visible()
+    expect(page_admin.locator("#search-modal .spinner")).not_to_be_visible()

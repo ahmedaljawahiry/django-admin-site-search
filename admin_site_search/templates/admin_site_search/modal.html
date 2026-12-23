@@ -17,7 +17,7 @@
                 <div class="search-modal-body" @click.stop>
                     {% include "admin_site_search/input.html" %}
                     <template x-if="helpText">
-                        <p class="search-modal-help-text" x-text="helpText">Enter 2 or more characters...</p>
+                        <p class="search-modal-help-text" x-text="helpText"></p>
                     </template>
                     <template x-if="isSearching">
                         {% include "admin_site_search/spinner.html" %}
