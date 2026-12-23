@@ -53,6 +53,7 @@ coverage.xml
 
 # Translations
 *.mo
+!tests/server/locale/**/*.mo
 *.pot
 
 # Django stuff:
