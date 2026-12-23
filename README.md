@@ -28,6 +28,7 @@ A global/site search modal for the Django admin.
 - 🔒 Built-in auth: users can only search apps and models that they have permission to view.
 - ⚡ Results appear on-type, with throttling/debouncing to avoid excessive requests.
 - 🎹 Keyboard navigation (cmd+k, up/down, enter).
+- 🌍 Translatable: [provide your own translations](#translations) for any language.
 - ✨ Responsive, and supports dark/light mode.
   - Django's built-in CSS vars are used to match your admin theme.
 
@@ -101,8 +102,8 @@ class MyAdminSite(AdminSiteSearchView, admin.AdminSite):
     # Set the search method/behaviour.
     site_search_method: Literal["model_char_fields", "admin_search_fields"] = "model_char_fields" 
     # Labels shown after app/model results (None to hide).
-    site_search_app_suffix: str | None = "- app"
-    site_search_model_suffix: str | None = "- model"
+    site_search_app_suffix: str | None = gettext_lazy("- app")
+    site_search_model_suffix: str | None = gettext_lazy("- model")
 ```
 
 ### Methods
@@ -139,6 +140,9 @@ def get_model_class(
     self, request, app_label: str, model_dict: dict
 ) -> Optional[Model]:
     """DEFAULT: Retrieve the model class from the dict created by admin.AdminSite"""
+
+def get_counts_text(self, request, counts: dict) -> str:
+    """DEFAULT: Returns the (translated) text that summarises the number of results"""
 ```
 
 ### Examples
@@ -200,6 +204,38 @@ types `?`:
     </dl>
 </template>
 ```
+
+## Translations
+
+The package's texts are in English only, but you can provide your own translations (or change the English texts) using 
+Django's [LOCALE_PATHS](https://docs.djangoproject.com/en/stable/ref/settings/#locale-paths) setting. For example, to 
+add German:
+
+1. Add a new directory to `LOCALE_PATHS`, after any existing entries:
+```python
+LOCALE_PATHS = [
+    BASE_DIR / "locale",  # your project's existing translations, if any
+    BASE_DIR / "admin_site_search_locale",
+]
+```
+2. Copy `admin_site_search/locale/en/LC_MESSAGES/django.po`, from the installed package, to 
+`admin_site_search_locale/de/LC_MESSAGES/django.po`.
+3. Set the `Language` and `Plural-Forms` headers for your language, then fill in each `msgstr`. Keep placeholders, e.g. 
+`{query}` and `%(count)d`, as they are.
+```po
+msgid "Quick search..."
+msgstr "Schnellsuche..."
+```
+4. Run `python manage.py compilemessages` (requires [gettext](https://www.gnu.org/software/gettext/)), then restart 
+your server.
+
+#### Notes
+
+- The language must be active: either set `LANGUAGE_CODE`, or enable 
+[LocaleMiddleware](https://docs.djangoproject.com/en/stable/topics/i18n/translation/#how-django-discovers-language-preference)
+to use each user's preferred language.
+- Use a separate directory, as above, since `makemessages` marks texts that aren't in your project's code as obsolete.
+- Translations are matched on the exact English text, so check for new or changed texts when upgrading.
 
 ## Screenshots
 <img src="https://raw.githubusercontent.com/ahmedaljawahiry/django-admin-site-search/main/images/desktop-light-open.png" width="100%" alt="Desktop, light theme, modal open" />
