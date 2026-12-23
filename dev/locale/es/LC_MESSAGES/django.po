@@ -1,0 +1,93 @@
+# Spanish translations for django-admin-site-search, only used by the dev project.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: django-admin-site-search\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: templates/admin_site_search/button.html:7
+msgid "search site"
+msgstr "buscar en el sitio"
+
+#: templates/admin_site_search/button.html:9
+msgid "Quick search..."
+msgstr "Búsqueda rápida..."
+
+#: templates/admin_site_search/button.html:11
+msgctxt "keyboard key"
+msgid "Command"
+msgstr "Comando"
+
+#: templates/admin_site_search/button.html:11
+msgctxt "keyboard key"
+msgid "Control"
+msgstr "Control"
+
+#: templates/admin_site_search/head.html:9
+#, python-brace-format
+msgid "Enter {count} or more characters..."
+msgstr "Introduce {count} o más caracteres..."
+
+#: templates/admin_site_search/head.html:10
+msgid "Searching..."
+msgstr "Buscando..."
+
+#: templates/admin_site_search/head.html:11
+#, python-brace-format
+msgid "No results for \"{query}\""
+msgstr "No hay resultados para \"{query}\""
+
+#: templates/admin_site_search/head.html:12
+msgid "An unexpected error occurred"
+msgstr "Se ha producido un error inesperado"
+
+#: templates/admin_site_search/input.html:13
+msgid "search site input"
+msgstr "campo de búsqueda del sitio"
+
+#: templates/admin_site_search/input.html:15
+msgid "Search..."
+msgstr "Buscar..."
+
+#: templates/admin_site_search/modal.html:7
+msgid "search site modal"
+msgstr "ventana de búsqueda del sitio"
+
+#: views.py:22
+msgid "- app"
+msgstr "- aplicación"
+
+#: views.py:23
+msgid "- model"
+msgstr "- modelo"
+
+#: views.py:150
+#, python-format
+msgid "Showing %(apps)s, %(models)s, and %(objects)s"
+msgstr "Mostrando %(apps)s, %(models)s y %(objects)s"
+
+#: views.py:151
+#, python-format
+msgid "%(count)d app"
+msgid_plural "%(count)d apps"
+msgstr[0] "%(count)d aplicación"
+msgstr[1] "%(count)d aplicaciones"
+
+#: views.py:153
+#, python-format
+msgid "%(count)d model"
+msgid_plural "%(count)d models"
+msgstr[0] "%(count)d modelo"
+msgstr[1] "%(count)d modelos"
+
+#: views.py:156
+#, python-format
+msgid "%(count)d object"
+msgid_plural "%(count)d objects"
+msgstr[0] "%(count)d objeto"
+msgstr[1] "%(count)d objetos"

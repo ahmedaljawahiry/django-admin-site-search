@@ -6,6 +6,7 @@ from django.contrib.admin import ModelAdmin
 from django.db.models import CharField, Field, Model, Q, QuerySet
 from django.http import HttpRequest, JsonResponse
 from django.urls import path
+from django.utils.translation import gettext, gettext_lazy, ngettext
 from typing import Literal
 
 SiteSearchMethodType = Literal["model_char_fields", "admin_search_fields"]
@@ -18,8 +19,8 @@ class AdminSiteSearchView:
     site_search_method: Literal["model_char_fields", "admin_search_fields"] = (
         "model_char_fields"
     )
-    site_search_app_suffix: str | None = "- app"
-    site_search_model_suffix: str | None = "- model"
+    site_search_app_suffix: str | None = gettext_lazy("- app")
+    site_search_model_suffix: str | None = gettext_lazy("- model")
 
     def get_urls(self):
         """Extends super()'s urls, to include search/"""
@@ -48,7 +49,12 @@ class AdminSiteSearchView:
         if not query:
             # missing query, so return empty results
             return JsonResponse(
-                {"results": results, "counts": counts, "errors": errors}
+                {
+                    "results": results,
+                    "counts": counts,
+                    "counts_text": self.get_counts_text(request, counts),
+                    "errors": errors,
+                }
             )
 
         # same app list used to create the admin page for a user
@@ -126,7 +132,31 @@ class AdminSiteSearchView:
                 results["apps"].append(app_result)
                 counts["apps"] += 1
 
-        return JsonResponse({"results": results, "counts": counts, "errors": errors})
+        return JsonResponse(
+            {
+                "results": results,
+                "counts": counts,
+                "counts_text": self.get_counts_text(request, counts),
+                "errors": errors,
+            }
+        )
+
+    def get_counts_text(self, request: HttpRequest, counts: dict) -> str:
+        """Returns the (translated) text that summarises the number of results. This is built
+        server-side so that each language's plural rules are applied.
+
+        :param request: The HTTPRequest object.
+        :param counts: A dict containing the number of "apps", "models", and "objects"."""
+        return gettext("Showing %(apps)s, %(models)s, and %(objects)s") % {
+            "apps": ngettext("%(count)d app", "%(count)d apps", counts["apps"])
+            % {"count": counts["apps"]},
+            "models": ngettext("%(count)d model", "%(count)d models", counts["models"])
+            % {"count": counts["models"]},
+            "objects": ngettext(
+                "%(count)d object", "%(count)d objects", counts["objects"]
+            )
+            % {"count": counts["objects"]},
+        }
 
     def match_app(self, request: HttpRequest, query: str, name: str) -> bool:
         """Case-insensitive match the app name.

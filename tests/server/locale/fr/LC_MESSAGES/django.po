@@ -1,0 +1,52 @@
+# Test-only translations. French is used since its plural rules differ from English (zero is
+# singular), and some texts contain quotes to verify escaping.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "search site"
+msgstr "rechercher sur le \"site\""
+
+msgctxt "keyboard key"
+msgid "Command"
+msgstr "Touche 'Commande'"
+
+msgid "Quick search..."
+msgstr "Recherche rapide..."
+
+msgid "Search..."
+msgstr "Rechercher..."
+
+msgid "Searching..."
+msgstr "Recherche en cours..."
+
+msgid "No results for \"{query}\""
+msgstr "Aucun résultat pour \"{query}\""
+
+msgid "- app"
+msgstr "- application"
+
+msgid "- model"
+msgstr "- modèle"
+
+msgid "Showing %(apps)s, %(models)s, and %(objects)s"
+msgstr "Résultats : %(apps)s, %(models)s et %(objects)s"
+
+msgid "%(count)d app"
+msgid_plural "%(count)d apps"
+msgstr[0] "%(count)d application"
+msgstr[1] "%(count)d applications"
+
+msgid "%(count)d model"
+msgid_plural "%(count)d models"
+msgstr[0] "%(count)d modèle"
+msgstr[1] "%(count)d modèles"
+
+msgid "%(count)d object"
+msgid_plural "%(count)d objects"
+msgstr[0] "%(count)d objet"
+msgstr[1] "%(count)d objets"

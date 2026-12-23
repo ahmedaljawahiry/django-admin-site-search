@@ -1,13 +1,14 @@
+{% load i18n %}
 {% if not is_popup and request.user.is_authenticated %}
     <button id="search-site-button"
             x-data="{ isMac: navigator.platform.indexOf('Mac') !== -1 }"
             @click="$store.search.toggle()"
             class="search-button"
-            aria-label="search site">
+            aria-label="{% translate 'search site'|force_escape %}">
         {% include "admin_site_search/icon.html" %}
-        <span class="search-button-label">Quick search...</span>
+        <span class="search-button-label">{% translate "Quick search..." %}</span>
         <kbd class="search-button-kbd">
-            <abbr x-bind:title="isMac ? 'Command' : 'Control'"
+            <abbr x-bind:title="isMac ? '{% translate 'Command'|escapejs context 'keyboard key' %}' : '{% translate 'Control'|escapejs context 'keyboard key' %}'"
                   x-text="isMac ? '⌘' : 'Ctrl'">⌘</abbr>+ K
         </kbd>
     </button>

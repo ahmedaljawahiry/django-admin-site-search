@@ -170,3 +170,12 @@ def test_get_model_class(request_with_patch):
     assert (mock.ANY, "stadiums", stadium_dict) in call_args_list
     assert (mock.ANY, "teams", team_dict) in call_args_list
     _assert_request_first_arg(call_args_list)
+
+
+def test_get_counts_text(request_with_patch):
+    """Verify that the get_counts_text method is correctly invoked, once, with the result counts"""
+    patch_get_counts_text = request_with_patch(method_name="get_counts_text")
+    call_args_list = [c[0] for c in patch_get_counts_text.call_args_list]
+
+    assert call_args_list == [(mock.ANY, {"apps": 0, "models": 0, "objects": 0})]
+    _assert_request_first_arg(call_args_list)

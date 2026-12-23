@@ -3,6 +3,7 @@ by the "testdata" management command."""
 
 import re
 
+import pytest
 from playwright.sync_api import expect
 
 from tests.browser.conftest import (
@@ -166,3 +167,71 @@ def test_search_uri_encoded(page_admin):
         page_admin.get_by_text("Showing 1 app, 1 model, and 1 object")
     ).to_be_visible()
     expect(page_admin.get_by_role("link", name="###,&&&", exact=True)).to_be_visible()
+
+
+def test_spinner(page_admin):
+    """Verify the spinner is displayed while searching, and hidden afterwards"""
+    spinner = page_admin.locator("#search-modal .spinner")
+
+    open_modal(page_admin)
+    expect(spinner).not_to_be_visible()
+
+    search_box(page_admin).type("playwright")
+    expect(spinner).to_be_visible()
+
+    expect(
+        page_admin.get_by_text("Showing 2 apps, 2 models, and 3 objects")
+    ).to_be_visible()
+    expect(spinner).not_to_be_visible()
+
+
+def test_translated_texts(page_admin):
+    """Verify that the help text, and spinner, use the texts rendered by head.html"""
+    page_admin.locator("#admin-site-search-script").evaluate(
+        """(element) => {
+            element.dataset.textMinChars = "Min {count}";
+            element.dataset.textSearching = "Suche";
+            element.dataset.textNoResults = "Nichts: {query}";
+        }"""
+    )
+    help_text = page_admin.locator(".search-modal-help-text")
+
+    open_modal(page_admin)
+    expect(help_text).to_have_text("Min 2")
+
+    # "$&" is a special replacement pattern in JS, so should be displayed as-is
+    search_box(page_admin).type("zero $& matches")
+    expect(help_text).to_have_text("Suche")
+    expect(page_admin.locator("#search-modal .spinner")).to_be_visible()
+    expect(help_text).to_have_text("Nichts: zero $& matches")
+
+
+def test_error(page_admin):
+    """Verify that an error is displayed, and the spinner hidden, if the search fails"""
+    page_admin.route("**/admin/search/*", lambda route: route.abort())
+
+    open_modal(page_admin)
+    search_box(page_admin).type("playwright")
+
+    expect(page_admin.get_by_text("An unexpected error occurred")).to_be_visible()
+    expect(page_admin.locator("#search-modal .spinner")).not_to_be_visible()
+
+
+@pytest.mark.parametrize(
+    "extra,expected",
+    [
+        ({"counts_text": "1 App, 2 Modelle"}, "1 App, 2 Modelle"),
+        # e.g. if the search view has been overridden
+        ({}, "Showing 1 app, 2 models, and 0 objects"),
+    ],
+)
+def test_counts_text(page_admin, extra, expected):
+    """Verify the server's counts text is displayed, with a fallback if it's missing"""
+    counts = {"apps": 1, "models": 2, "objects": 0}
+    data = {"results": {"apps": []}, "counts": counts, "errors": [], **extra}
+    page_admin.route("**/admin/search/*", lambda route: route.fulfill(json=data))
+
+    open_modal(page_admin)
+    search_box(page_admin).type("playwright")
+
+    expect(page_admin.get_by_text(expected)).to_be_visible()
